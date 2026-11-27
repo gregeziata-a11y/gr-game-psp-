@@ -1,0 +1,1464 @@
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gr Kimz Art game | Téléchargement & Publication de Jeux PSP</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de Google Fonts (Inter & Orbitron pour l'aspect console/gaming) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Chargement des icônes Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        psp: {
+                            bg: '#07090f',
+                            card: '#0f131f',
+                            cardHover: '#161c2e',
+                            blue: '#0066ff',
+                            cyan: '#00d4ff',
+                            purple: '#8b5cf6',
+                            neon: '#a855f7',
+                            gold: '#f59e0b'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 20px rgba(0, 102, 255, 0.35)',
+                        'neon-purple': '0 0 20px rgba(139, 92, 246, 0.35)',
+                        'neon-gold': '0 0 20px rgba(245, 158, 11, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-psp-bg text-slate-200 font-sans antialiased selection:bg-psp-blue selection:text-white min-h-screen flex flex-col">
+
+    <!-- ==================== BARRE DE NAVIGATION SUPÉRIEURE ==================== -->
+    <header class="sticky top-0 z-40 bg-psp-bg/85 backdrop-blur-xl border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between py-3.5 gap-4">
+                
+                <!-- Logo Gr Kimz Art game -->
+                <div class="flex items-center justify-between w-full md:w-auto">
+                    <a href="#" onclick="resetFilters()" class="flex items-center gap-3 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-psp-blue via-psp-purple to-amber-500 flex items-center justify-center shadow-neon-blue group-hover:scale-105 transition-transform">
+                            <i class="ph-bold ph-game-controller text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <span class="font-display font-black text-lg sm:text-xl tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-psp-cyan to-amber-300">
+                                Gr Kimz Art game
+                            </span>
+                            <span class="block text-[10px] uppercase tracking-widest text-psp-cyan font-semibold -mt-1">
+                                PSP Homebrew & Indie Store
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Bouton Publier version mobile -->
+                    <button onclick="openPublishModal()" class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-psp-blue to-psp-purple text-white text-sm font-semibold shadow-neon-blue active:scale-95 transition">
+                        <i class="ph-bold ph-plus"></i> Publier
+                    </button>
+                </div>
+
+                <!-- Barre de recherche instantanée -->
+                <div class="relative w-full md:w-96 lg:w-[440px]">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                        <i class="ph ph-magnifying-glass text-slate-400 text-lg"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        oninput="handleSearch()" 
+                        placeholder="Rechercher un jeu, un homebrew, un auteur..." 
+                        class="w-full pl-10 pr-10 py-2.5 bg-slate-900/90 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-psp-cyan focus:ring-1 focus:ring-psp-cyan transition"
+                    >
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+
+                <!-- Bouton Proéminent Publier un jeu (Desktop) -->
+                <div class="hidden md:flex items-center gap-3">
+                    <button onclick="openPublishModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-psp-blue via-indigo-600 to-psp-purple hover:from-blue-500 hover:to-purple-500 text-white text-sm font-bold shadow-neon-blue hover:shadow-neon-purple transform hover:-translate-y-0.5 transition-all cursor-pointer">
+                        <i class="ph-bold ph-plus-circle text-lg"></i>
+                        <span>+ Publier un jeu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barre de filtres par catégorie -->
+            <nav class="flex items-center gap-2 pb-3 overflow-x-auto no-scrollbar" id="categoryFilters">
+                <button onclick="setCategory('Tous')" data-cat="Tous" class="filter-btn active px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-psp-blue text-white shadow-neon-blue">
+                    Tous les jeux
+                </button>
+                <button onclick="setCategory('Action')" data-cat="Action" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                    <i class="ph ph-sword mr-1"></i> Action
+                </button>
+                <button onclick="setCategory('RPG')" data-cat="RPG" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                    <i class="ph ph-sparkle mr-1"></i> RPG
+                </button>
+                <button onclick="setCategory('Course')" data-cat="Course" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                    <i class="ph ph-flag-checkered mr-1"></i> Course
+                </button>
+                <button onclick="setCategory('Utilitaire')" data-cat="Utilitaire" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                    <i class="ph ph-wrench mr-1"></i> Utilitaire
+                </button>
+                <button onclick="setCategory('Démo')" data-cat="Démo" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                    <i class="ph ph-disc mr-1"></i> Démo
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== SECTION HÉROÏQUE COMPACTE ==================== -->
+    <section class="relative overflow-hidden border-b border-slate-800/60 bg-gradient-to-b from-[#0b1021] via-psp-bg to-psp-bg">
+        <!-- Effets lumineux d'arrière-plan inspirés de la vague XMB de la PSP -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-psp-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-10 right-0 w-80 h-80 bg-psp-purple/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/70 border border-blue-500/30 text-psp-cyan text-xs font-semibold mb-3">
+                        <span class="w-2 h-2 rounded-full bg-psp-cyan animate-pulse"></span>
+                        Bienvenue sur Gr Kimz Art game • PSP & Émulateur PPSSPP
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                        L'univers <span class="text-transparent bg-clip-text bg-gradient-to-r from-psp-cyan via-purple-400 to-amber-300">Gr Kimz Art game</span> pour votre PlayStation Portable.
+                    </h1>
+                    <p class="mt-2.5 text-sm sm:text-base text-slate-400 leading-relaxed">
+                        Téléchargez gratuitement les meilleurs homebrews, démos officielles et créations indépendantes, partagez vos propres jeux ou discutez avec l'<strong>Assistant Kimz</strong> en bas à droite.
+                    </p>
+                </div>
+
+                <!-- Statistiques en direct -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                    <div class="bg-psp-card/90 border border-slate-800 rounded-2xl p-4 backdrop-blur-md">
+                        <div class="flex items-center gap-2 text-psp-cyan text-xs font-semibold uppercase tracking-wider mb-1">
+                            <i class="ph-bold ph-joystick text-base"></i> Catalogue
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-display font-bold text-white" id="statTotalGames">6</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Jeux vérifiés</div>
+                    </div>
+
+                    <div class="bg-psp-card/90 border border-slate-800 rounded-2xl p-4 backdrop-blur-md">
+                        <div class="flex items-center gap-2 text-psp-neon text-xs font-semibold uppercase tracking-wider mb-1">
+                            <i class="ph-bold ph-download-simple text-base"></i> Téléchargements
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-display font-bold text-white" id="statTotalDownloads">142.8k</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Fichiers servis</div>
+                    </div>
+
+                    <div class="col-span-2 sm:col-span-1 bg-psp-card/90 border border-slate-800 rounded-2xl p-4 backdrop-blur-md flex flex-col justify-between">
+                        <div class="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
+                            <i class="ph-bold ph-shield-check text-base"></i> Formats
+                        </div>
+                        <div class="text-sm font-bold text-white">.ISO / .CSO / PBP</div>
+                        <div class="text-xs text-slate-400 mt-0.5">100% Libre & Homebrew</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CATALOGUE / GRILLE DE JEUX ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- En-tête de section avec compteur et tri -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span id="currentCategoryTitle">Catalogue complet</span>
+                    <span id="gamesCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-psp-cyan border border-slate-700">6</span>
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">Cliquez sur « Détails » pour consulter le guide d'installation sur carte Memory Stick ou PPSSPP.</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <label for="sortSelect" class="text-xs text-slate-400">Trier par :</label>
+                <select id="sortSelect" onchange="renderGames()" class="bg-psp-card border border-slate-700/80 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-psp-cyan">
+                    <option value="popular">Plus téléchargés</option>
+                    <option value="rating">Meilleures notes</option>
+                    <option value="newest">Plus récents</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Grille des cartes de jeux -->
+        <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Injecté dynamiquement par JavaScript -->
+        </div>
+
+        <!-- État vide si aucun résultat -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-psp-card/50 border border-slate-800/80 rounded-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <i class="ph ph-magnifying-glass text-3xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Aucun jeu PSP trouvé</h3>
+            <p class="text-sm text-slate-400 max-w-md mx-auto mt-1">
+                Aucun titre ne correspond à votre recherche actuelle. Essayez un autre mot-clé ou publiez ce jeu vous-même !
+            </p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition">
+                Réinitialiser les filtres
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== PIED DE PAGE (FOOTER) ==================== -->
+    <footer class="bg-[#05070c] border-t border-slate-800/80 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-psp-blue to-psp-purple flex items-center justify-center">
+                            <i class="ph-bold ph-game-controller text-white text-lg"></i>
+                        </div>
+                        <span class="font-display font-bold text-lg text-white tracking-wider">Gr Kimz Art game</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Portail communautaire dédié à la préservation et au partage de créations indépendantes (Homebrews), démos officielles et outils open-source pour PlayStation Portable.
+                    </p>
+                    <button onclick="openWhatsappConfigModal()" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer">
+                        <i class="ph-bold ph-qr-code"></i> Configurer mon QR WhatsApp
+                    </button>
+                </div>
+            <div class="border-t border-slate-800/60 mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+                <p>© 2026 Gr Kimz Art game Communauté. Tous droits réservés aux créateurs respectifs.</p>
+                <p>Propulsé pour la scène Homebrew PSP & PPSSPP</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALE 3 : CONFIGURATION QR CODE WHATSAPP ==================== -->
+    <div id="whatsappConfigModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="wa-modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <div onclick="closeWhatsappConfigModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"></div>
+
+            <div class="relative inline-block w-full max-w-md bg-psp-card border border-slate-700/90 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all my-8">
+                <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
+                            <i class="ph-bold ph-whatsapp-logo text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-white" id="wa-modal-title">Mon Code QR WhatsApp</h3>
+                            <p class="text-[11px] text-slate-400">Proposé automatiquement par l'Assistant Kimz</p>
+                        </div>
+                    </div>
+                    <button onclick="closeWhatsappConfigModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="saveWhatsappConfig(event)" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Option 1 : Votre numéro WhatsApp (avec indicatif)</label>
+                        <input type="text" id="waPhoneInput" placeholder="Ex: +243 812 345 678" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                        <p class="text-[11px] text-slate-500 mt-1">Génère automatiquement un QR code scannable vers votre discussion WhatsApp.</p>
+                    </div>
+
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-slate-800"></div>
+                        <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">OU</span>
+                        <div class="flex-grow border-t border-slate-800"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Option 2 : Importer votre image QR WhatsApp</label>
+                        <div onclick="document.getElementById('waQrFileInput').click()" class="border-2 border-dashed border-slate-700 hover:border-emerald-400 rounded-xl p-3.5 text-center bg-slate-900/50 transition cursor-pointer">
+                            <input type="file" id="waQrFileInput" class="hidden" accept="image/*" onchange="handleWaQrUpload(event)">
+                            <i class="ph-bold ph-image text-2xl text-emerald-400 mb-1"></i>
+                            <p id="waQrFileLabel" class="text-xs text-slate-300 font-medium">Cliquez pour choisir la capture de votre QR WhatsApp</p>
+                        </div>
+                    </div>
+
+                    <!-- Aperçu en direct du QR Code -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-col items-center">
+                        <span class="text-[11px] text-slate-400 mb-2 font-medium">Aperçu dans l'Assistant Kimz :</span>
+                        <div id="waPreviewContainer" class="bg-white p-2.5 rounded-xl shadow-md"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                        <button type="button" onclick="resetWhatsappConfig()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-medium transition">
+                            Réinitialiser
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="closeWhatsappConfigModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                                Fermer
+                            </button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition cursor-pointer">
+                                Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ASSISTANT KIMZ (CHATBOT FLOTTANT) ==================== -->
+    <div id="kimzAssistantContainer" class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+        <!-- Fenêtre de discussion Kimz -->
+        <div id="kimzChatWindow" class="hidden mb-3 w-[calc(100vw-2.5rem)] sm:w-96 bg-psp-card/95 backdrop-blur-xl border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300" style="max-height: 540px;">
+            <!-- En-tête de l'assistant -->
+            <div class="bg-gradient-to-r from-psp-blue via-indigo-700 to-psp-purple px-4 py-3.5 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-xl bg-slate-950/60 border border-white/20 flex items-center justify-center text-psp-cyan shadow-inner">
+                            <i class="ph-fill ph-robot text-2xl"></i>
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-indigo-900"></span>
+                    </div>
+                    <div>
+                        <h4 class="font-display font-bold text-sm text-white tracking-wide flex items-center gap-1.5">
+                            Assistant Kimz
+                            <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-white/15 text-cyan-200 font-sans font-bold">IA</span>
+                        </h4>
+                        <p class="text-[11px] text-blue-100/80">Guide Gr Kimz Art game • En ligne</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="openWhatsappConfigModal()" title="Configurer mon QR Code WhatsApp" class="w-8 h-8 rounded-lg hover:bg-white/15 text-emerald-300 hover:text-white flex items-center justify-center transition">
+                        <i class="ph-bold ph-qr-code text-base"></i>
+                    </button>
+                    <button onclick="toggleKimzChat()" title="Fermer l'assistant" class="w-8 h-8 rounded-lg hover:bg-white/15 text-white/80 hover:text-white flex items-center justify-center transition">
+                        <i class="ph-bold ph-caret-down text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zone des messages -->
+            <div id="kimzMessagesArea" class="p-4 space-y-3.5 overflow-y-auto flex-grow text-xs sm:text-sm scroll-smooth" style="min-height: 270px; max-height: 340px;">
+                <!-- Message de bienvenue initial -->
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-psp-blue/20 border border-psp-blue/40 text-psp-cyan flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="ph-fill ph-robot text-sm"></i>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 text-slate-200 rounded-2xl rounded-tl-none px-3.5 py-2.5 leading-relaxed shadow-sm">
+                        Salut ! Je suis <strong class="text-psp-cyan">Kimz</strong>, ton assistant sur <strong>Gr Kimz Art game</strong> 🎮. Besoin d'aide pour télécharger, installer un jeu PSP ou contacter l'équipe sur WhatsApp ?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggestions rapides -->
+            <div class="px-3 py-2 bg-slate-950/60 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="sendQuickKimzPrompt('Affiche le code QR WhatsApp')" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition flex items-center gap-1">
+                    <i class="ph-bold ph-whatsapp-logo"></i> QR Code WhatsApp
+                </button>
+                <button onclick="sendQuickKimzPrompt('Comment installer un jeu .ISO ou EBOOT.PBP sur PSP ?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-psp-blue/30 text-slate-300 hover:text-white border border-slate-700/80 text-[11px] transition">
+                    Installer un jeu PSP
+                </button>
+                <button onclick="sendQuickKimzPrompt('Quels sont les meilleurs jeux disponibles sur le site ?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-psp-blue/30 text-slate-300 hover:text-white border border-slate-700/80 text-[11px] transition">
+                    Meilleurs jeux
+                </button>
+                <button onclick="sendQuickKimzPrompt('Comment publier mon jeu sur Gr Kimz Art game ?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-psp-blue/30 text-slate-300 hover:text-white border border-slate-700/80 text-[11px] transition">
+                    Publier un jeu
+                </button>
+            </div>
+
+            <!-- Formulaire d'envoi -->
+            <form onsubmit="handleKimzSubmit(event)" class="p-3 bg-slate-900/95 border-t border-slate-800 flex items-center gap-2">
+                <input 
+                    type="text" 
+                    id="kimzInput" 
+                    placeholder="Posez votre question à Kimz..." 
+                    autocomplete="off"
+                    class="flex-grow bg-slate-950 border border-slate-700/90 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-psp-cyan transition"
+                >
+                <button type="submit" id="kimzSendBtn" class="w-9 h-9 rounded-xl bg-gradient-to-r from-psp-blue to-psp-purple hover:from-blue-500 hover:to-purple-500 text-white flex items-center justify-center shrink-0 shadow-neon-blue transition cursor-pointer">
+                    <i class="ph-bold ph-paper-plane-right text-base"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Bouton flottant d'ouverture -->
+        <button onclick="toggleKimzChat()" id="kimzToggleBtn" class="group flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-psp-blue via-indigo-600 to-psp-purple hover:from-blue-500 hover:to-purple-500 text-white font-bold text-sm shadow-neon-blue hover:shadow-neon-purple transform hover:-translate-y-0.5 transition-all cursor-pointer border border-white/15">
+            <div class="relative flex items-center justify-center">
+                <i class="ph-fill ph-robot text-xl"></i>
+                <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            </div>
+            <span>Assistant Kimz</span>
+        </button>
+    </div>
+
+    <!-- ==================== NOTIFICATION TOAST ==================== -->
+    <div id="toastNotification" class="fixed bottom-24 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-psp-cyan/50 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+            <div id="toastIcon" class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i class="ph-bold ph-check-circle text-xl"></i>
+            </div>
+            <div>
+                <h5 id="toastTitle" class="text-sm font-bold text-white">Succès</h5>
+                <p id="toastMessage" class="text-xs text-slate-300 mt-0.5">Action effectuée.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WIDGET CHATBOT : ASSISTANT KIMZ ==================== -->
+    <div id="kimzChatContainer" class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+        <!-- Fenêtre de discussion Assistant Kimz -->
+        <div id="kimzChatWindow" class="hidden mb-3 w-[340px] sm:w-[390px] bg-psp-card/95 backdrop-blur-xl border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300">
+            <!-- En-tête du chat -->
+            <div class="bg-gradient-to-r from-psp-blue via-indigo-700 to-psp-purple px-4 py-3.5 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-xl bg-slate-950/60 border border-white/20 flex items-center justify-center text-amber-300 shadow-inner">
+                            <i class="ph-fill ph-robot text-2xl"></i>
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-indigo-900"></span>
+                    </div>
+                    <div>
+                        <h4 class="font-display font-bold text-sm text-white tracking-wide flex items-center gap-1.5">
+                            Assistant Kimz
+                            <span class="px-1.5 py-0.5 text-[9px] uppercase rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 font-sans">IA PSP</span>
+                        </h4>
+                        <p class="text-[11px] text-blue-100/90">En ligne • Guide Gr Kimz Art game</p>
+                    </div>
+                </div>
+                <button onclick="toggleKimzChat()" class="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/40 text-white/80 hover:text-white flex items-center justify-center transition" title="Réduire la discussion">
+                    <i class="ph-bold ph-minus"></i>
+                </button>
+            </div>
+
+            <!-- Zone des messages -->
+            <div id="kimzMessagesArea" class="p-4 h-80 overflow-y-auto space-y-3 bg-[#090d16]/90 scroll-smooth">
+                <!-- Message d'accueil initial de Kimz -->
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-psp-blue to-psp-purple flex items-center justify-center text-white shrink-0 mt-0.5">
+                        <i class="ph-fill ph-robot text-sm"></i>
+                    </div>
+                    <div class="bg-slate-800/90 border border-slate-700/80 text-slate-200 text-xs sm:text-[13px] leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-tl-none shadow-sm">
+                        Salut ! Je suis <strong>Kimz</strong>, ton assistant officiel sur <strong>Gr Kimz Art game</strong> 🎮.<br><br>
+                        Je peux t'aider à choisir un jeu PSP, t'expliquer comment installer un fichier <code>.ISO</code>, <code>.CSO</code> ou <code>EBOOT.PBP</code>, ou t'aider à publier ta création !
+                    </div>
+                </div>
+            </div>
+
+            <!-- Puces de suggestions rapides -->
+            <div class="px-3 py-2 bg-slate-900/90 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="sendQuickPrompt('Comment installer un jeu .ISO ou EBOOT.PBP sur PSP ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-psp-blue/30 border border-slate-700 hover:border-psp-cyan/50 text-[11px] text-slate-300 hover:text-white transition cursor-pointer">
+                    📁 Installer un jeu
+                </button>
+                <button type="button" onclick="sendQuickPrompt('Conseille-moi un bon jeu d\'action disponible sur le site')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-psp-blue/30 border border-slate-700 hover:border-psp-cyan/50 text-[11px] text-slate-300 hover:text-white transition cursor-pointer">
+                    🔥 Jeu d'action
+                </button>
+                <button type="button" onclick="sendQuickPrompt('Comment publier mon propre jeu sur Gr Kimz Art game ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-psp-blue/30 border border-slate-700 hover:border-psp-cyan/50 text-[11px] text-slate-300 hover:text-white transition cursor-pointer">
+                    🚀 Publier mon jeu
+                </button>
+            </div>
+
+            <!-- Formulaire de saisie -->
+            <form onsubmit="handleKimzChatSubmit(event)" class="p-3 bg-psp-card border-t border-slate-800 flex items-center gap-2">
+                <input 
+                    type="text" 
+                    id="kimzChatInput" 
+                    required 
+                    placeholder="Pose ta question à Kimz..." 
+                    class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-psp-cyan"
+                >
+                <button type="submit" id="kimzSendBtn" class="w-9 h-9 rounded-xl bg-gradient-to-r from-psp-blue to-psp-purple hover:from-blue-500 hover:to-purple-500 text-white flex items-center justify-center shrink-0 shadow-neon-blue transition cursor-pointer">
+                    <i class="ph-bold ph-paper-plane-right text-base"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Bouton flottant pour ouvrir/fermer Assistant Kimz -->
+        <button onclick="toggleKimzChat()" id="kimzToggleBtn" class="group flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-2xl bg-gradient-to-r from-psp-blue via-indigo-600 to-psp-purple hover:from-blue-500 hover:to-purple-500 text-white font-bold text-sm shadow-neon-blue hover:shadow-neon-purple transform hover:-translate-y-0.5 transition-all cursor-pointer border border-white/15">
+            <div class="relative flex items-center justify-center">
+                <i class="ph-fill ph-chat-circle-dots text-2xl text-amber-300 group-hover:scale-110 transition-transform"></i>
+                <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            </div>
+            <span class="font-display tracking-wide text-xs sm:text-sm">Assistant Kimz</span>
+        </button>
+    </div>
+
+    <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+    <script>
+        // Palette de thèmes visuels stylisés pour les jaquettes générées
+        const COVER_THEMES = {
+            'cyber-blue': {
+                gradient: 'from-blue-900 via-indigo-950 to-slate-950',
+                accent: 'text-psp-cyan',
+                glow: 'bg-blue-500/30',
+                icon: 'ph-game-controller'
+            },
+            'neon-purple': {
+                gradient: 'from-purple-900 via-fuchsia-950 to-slate-950',
+                accent: 'text-purple-300',
+                glow: 'bg-purple-500/30',
+                icon: 'ph-planet'
+            },
+            'emerald-matrix': {
+                gradient: 'from-emerald-900 via-teal-950 to-slate-950',
+                accent: 'text-emerald-300',
+                glow: 'bg-emerald-500/30',
+                icon: 'ph-cube'
+            },
+            'crimson-action': {
+                gradient: 'from-rose-900 via-red-950 to-slate-950',
+                accent: 'text-rose-300',
+                glow: 'bg-rose-500/30',
+                icon: 'ph-fire'
+            },
+            'amber-gold': {
+                gradient: 'from-amber-800 via-orange-950 to-slate-950',
+                accent: 'text-amber-300',
+                glow: 'bg-amber-500/30',
+                icon: 'ph-crown'
+            }
+        };
+
+        // Catalogue initial pré-rempli avec 6 jeux PSP réalistes
+        let gamesData = [
+            {
+                id: 1,
+                title: "Cave Story PSP",
+                author: "Studio Pixel / Port PSP",
+                category: "Action",
+                format: "EBOOT.PBP",
+                size: 18,
+                rating: 4.9,
+                downloads: 42350,
+                theme: "cyber-blue",
+                coverUrl: "",
+                description: "Le chef-d'œuvre indépendant d'exploration et d'action-plateforme porté fidèlement sur PlayStation Portable en 60 FPS fluides. Explorez une île flottante peuplée de Mimigas, améliorez vos armes et découvrez plusieurs fins alternatives.",
+                comments: [
+                    { user: "KuroPSP", text: "Tourne à 60 FPS constants sur ma PSP 3000, un indispensable !" },
+                    { user: "Alex_PPSSPP", text: "Parfait sur émulateur aussi, les contrôles répondent au millimètre." }
+                ]
+            },
+            {
+                id: 2,
+                title: "OpenTyrian PSP",
+                author: "OpenTyrian Dev Team",
+                category: "Action",
+                format: "EBOOT.PBP",
+                size: 24,
+                rating: 4.8,
+                downloads: 19820,
+                theme: "neon-purple",
+                coverUrl: "",
+                description: "Portage open-source du légendaire shoot'em up spatial arcade Tyrian. Personnalisez les boucliers, générateurs et armes avant et arrière de votre vaisseau à travers 5 épisodes riches en action.",
+                comments: [
+                    { user: "NovaPilot", text: "La bande-son FM synth passe super bien sur les haut-parleurs de la PSP." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Wagic: The Homebrew",
+                author: "Wololo & Communauté",
+                category: "RPG",
+                format: "EBOOT.PBP",
+                size: 145,
+                rating: 4.9,
+                downloads: 34100,
+                theme: "amber-gold",
+                coverUrl: "",
+                description: "Un jeu de cartes tactique héroïc-fantasy inspiré des plus grands jeux de cartes à collectionner. Inclut plus de 10 000 cartes, des modes campagne, tournoi et un éditeur de decks complet.",
+                comments: [
+                    { user: "MageNoir", text: "J'ai passé plus de 200 heures dessus dans le train, incroyable." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Doom PSP (Legacy Port)",
+                author: "id Software / ChillyWilly",
+                category: "Action",
+                format: "EBOOT.PBP",
+                size: 38,
+                rating: 4.7,
+                downloads: 27490,
+                theme: "crimson-action",
+                coverUrl: "",
+                description: "Le pionnier du FPS porté avec support complet des fichiers WAD personnalisés, musique MIDI haute qualité et configuration optimisée pour le stick analogique de la PSP.",
+                comments: [
+                    { user: "RetroSlayer", text: "Supporte même Brutal Doom Lite et les WADs de la communauté !" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Minecraft PSP Edition",
+                author: "RegenStudio / Drakon",
+                category: "Utilitaire",
+                format: ".CSO",
+                size: 62,
+                rating: 4.6,
+                downloads: 51200,
+                theme: "emerald-matrix",
+                coverUrl: "",
+                description: "Un moteur voxel complet codé spécifiquement pour l'architecture MIPS de la PSP. Inclut les modes Survie et Créatif, le cycle jour/nuit, l'artisanat et la génération infinie de mondes.",
+                comments: [
+                    { user: "CrafteurPSP", text: "Bluffant de voir tourner un monde 3D généré sur une console de 2005." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Mario Kart PSP (Démo)",
+                author: "PSP Homebrew Studio",
+                category: "Course",
+                format: ".ISO",
+                size: 112,
+                rating: 4.5,
+                downloads: 18940,
+                theme: "cyber-blue",
+                coverUrl: "",
+                description: "Démo technique jouable proposant 8 circuits emblématiques en 3D, 6 pilotes jouables, gestion des dérapages turbo et objets classiques adaptés à l'écran large 16:9 de la PSP.",
+                comments: [
+                    { user: "KartRider", text: "Super fluide en format ISO, les dérapages sont très funs !" }
+                ]
+            }
+        ];
+
+        // État global de l'application
+        let currentCategory = 'Tous';
+        let searchQuery = '';
+        let activeDetailGameId = null;
+        let downloadInterval = null;
+
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+            renderGames();
+        });
+
+        // Formater les nombres (ex: 142800 -> 142.8k)
+        function formatNumber(num) {
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1).replace('.0', '') + 'k';
+            }
+            return num.toString();
+        }
+
+        // Mettre à jour les statistiques globales dans la section héroïque
+        function updateStats() {
+            const totalGames = gamesData.length;
+            const totalDownloads = gamesData.reduce((acc, g) => acc + g.downloads, 0);
+            document.getElementById('statTotalGames').textContent = totalGames;
+            document.getElementById('statTotalDownloads').textContent = formatNumber(totalDownloads);
+        }
+
+        // Générer le visuel de jaquette stylisé (soit image URL avec fallback, soit illustration PSP SVG/CSS)
+        function generateCoverHTML(game, isBanner = false) {
+            const theme = COVER_THEMES[game.theme] || COVER_THEMES['cyber-blue'];
+            const heightClass = isBanner ? 'h-full' : 'h-48';
+
+            if (game.coverUrl && game.coverUrl.trim() !== '') {
+                return `
+                    <div class="relative w-full ${heightClass} overflow-hidden bg-slate-900">
+                        <img src="${game.coverUrl}" alt="${game.title}" 
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="hidden w-full h-full bg-gradient-to-br ${theme.gradient} flex-col items-center justify-center p-4 text-center relative">
+                            <i class="ph-duotone ${theme.icon} text-5xl ${theme.accent} mb-2"></i>
+                            <span class="font-display font-bold text-white text-sm tracking-wider uppercase">${game.title}</span>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-psp-card via-transparent to-black/30"></div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="relative w-full ${heightClass} bg-gradient-to-br ${theme.gradient} overflow-hidden flex flex-col items-center justify-center p-5 text-center select-none">
+                    <!-- Motif grille rétro PSP -->
+                    <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 16px 16px;"></div>
+                    <!-- Halo lumineux -->
+                    <div class="absolute w-32 h-32 ${theme.glow} rounded-full blur-2xl"></div>
+                    
+                    <!-- Bandeau latéral style boîtier UMD PSP -->
+                    <div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-black/50 backdrop-blur-md border border-white/10 text-[10px] font-display tracking-widest text-white/90 uppercase">
+                        PSP • UMD / DIGITAL
+                    </div>
+
+                    <i class="ph-duotone ${theme.icon} text-5xl sm:text-6xl ${theme.accent} mb-2.5 relative z-10 drop-shadow-lg group-hover:scale-110 transition-transform duration-300"></i>
+                    <h4 class="font-display font-black text-white text-base sm:text-lg tracking-wide uppercase line-clamp-1 relative z-10 drop-shadow">
+                        ${game.title}
+                    </h4>
+                    <span class="text-[11px] text-white/70 font-medium relative z-10 mt-0.5">${game.author}</span>
+                    
+                    <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-psp-card to-transparent"></div>
+                </div>
+            `;
+        }
+
+        // Afficher la grille des jeux filtrés et triés
+        function renderGames() {
+            const grid = document.getElementById('gamesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const sortBy = document.getElementById('sortSelect').value;
+
+            // Filtrage par catégorie et recherche
+            let filtered = gamesData.filter(game => {
+                const matchesCat = currentCategory === 'Tous' || game.category === currentCategory;
+                const q = searchQuery.toLowerCase().trim();
+                const matchesSearch = !q || 
+                    game.title.toLowerCase().includes(q) || 
+                    game.author.toLowerCase().includes(q) || 
+                    game.category.toLowerCase().includes(q) ||
+                    game.format.toLowerCase().includes(q);
+                return matchesCat && matchesSearch;
+            });
+
+            // Tri
+            if (sortBy === 'popular') {
+                filtered.sort((a, b) => b.downloads - a.downloads);
+            } else if (sortBy === 'rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            } else if (sortBy === 'newest') {
+                filtered.sort((a, b) => b.id - a.id);
+            }
+
+            // Mise à jour compteur et titre
+            document.getElementById('gamesCountBadge').textContent = filtered.length;
+            document.getElementById('currentCategoryTitle').textContent = 
+                currentCategory === 'Tous' ? 'Catalogue complet' : `Catégorie : ${currentCategory}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(game => {
+                // Couleur du badge format
+                let formatBadgeStyle = 'bg-blue-500/15 text-psp-cyan border-blue-500/30';
+                if (game.format === '.ISO') formatBadgeStyle = 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+                if (game.format === '.CSO') formatBadgeStyle = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+
+                return `
+                    <article class="group bg-psp-card hover:bg-psp-cardHover border border-slate-800/90 hover:border-psp-blue/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-neon-blue">
+                        <div>
+                            <!-- Jaquette du jeu -->
+                            <div class="relative cursor-pointer" onclick="openDetailModal(${game.id})">
+                                ${generateCoverHTML(game, false)}
+                                
+                                <!-- Badge Format en haut à droite -->
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border backdrop-blur-md ${formatBadgeStyle}">
+                                    ${game.format}
+                                </span>
+                            </div>
+
+                            <!-- Contenu de la carte -->
+                            <div class="p-5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-semibold text-psp-cyan bg-psp-blue/10 px-2.5 py-0.5 rounded-md border border-psp-blue/20">
+                                        ${game.category}
+                                    </span>
+                                    <div class="flex items-center gap-3 text-xs text-slate-400">
+                                        <span class="flex items-center gap-1 text-amber-400 font-bold">
+                                            <i class="ph-fill ph-star"></i> ${game.rating.toFixed(1)}
+                                        </span>
+                                        <span class="flex items-center gap-1">
+                                            <i class="ph-bold ph-hard-drive"></i> ${game.size} Mo
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <h3 onclick="openDetailModal(${game.id})" class="text-lg font-bold text-white group-hover:text-psp-cyan transition-colors cursor-pointer line-clamp-1">
+                                    ${game.title}
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">par <span class="text-slate-300 font-medium">${game.author}</span></p>
+                                
+                                <p class="text-xs text-slate-400 mt-3 line-clamp-2 leading-relaxed">
+                                    ${game.description}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Pied de carte : Téléchargements + Boutons -->
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-800/70 flex items-center justify-between gap-2">
+                            <div class="text-xs text-slate-400 flex items-center gap-1.5" title="Nombre de téléchargements">
+                                <i class="ph-bold ph-download-simple text-psp-neon"></i>
+                                <span class="font-semibold text-slate-300">${formatNumber(game.downloads)}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="openDetailModal(${game.id})" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700/80 transition cursor-pointer">
+                                    Détails
+                                </button>
+                                <button onclick="quickDownload(${game.id})" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-psp-blue to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+                                    <i class="ph-bold ph-download-simple"></i> Télécharger
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Gestion des filtres par catégorie
+        function setCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'filter-btn active px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-psp-blue text-white shadow-neon-blue';
+                } else {
+                    btn.className = 'filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800';
+                }
+            });
+            renderGames();
+        }
+
+        // Gestion de la recherche instantanée
+        function handleSearch() {
+            const input = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            searchQuery = input.value;
+            
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderGames();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderGames();
+        }
+
+        function resetFilters() {
+            clearSearch();
+            setCategory('Tous');
+        }
+
+        // ==================== GESTION MODALE DÉTAILS & TÉLÉCHARGEMENT ====================
+        function openDetailModal(gameId) {
+            const game = gamesData.find(g => g.id === gameId);
+            if (!game) return;
+
+            activeDetailGameId = gameId;
+
+            // Réinitialiser l'état de téléchargement
+            clearInterval(downloadInterval);
+            document.getElementById('downloadActionArea').classList.remove('hidden');
+            document.getElementById('downloadProgressArea').classList.add('hidden');
+            document.getElementById('downloadProgressBar').style.width = '0%';
+
+            // Remplir les informations
+            document.getElementById('detailBanner').innerHTML = generateCoverHTML(game, true);
+            document.getElementById('detailGenre').textContent = game.category;
+            document.getElementById('detailFormat').textContent = game.format;
+            document.getElementById('detailSize').textContent = `${game.size} Mo`;
+            document.getElementById('detailTitle').textContent = game.title;
+            document.getElementById('detailAuthor').textContent = game.author;
+            document.getElementById('detailRating').textContent = game.rating.toFixed(1);
+            document.getElementById('detailDownloads').textContent = game.downloads.toLocaleString('fr-FR');
+            document.getElementById('detailDescription').textContent = game.description;
+            document.getElementById('modalDownloadBtnText').textContent = `Télécharger (${game.format} • ${game.size} Mo)`;
+
+            // Instructions d'installation contextuelles selon le format PSP
+            const installBox = document.getElementById('detailInstallInstructions');
+            if (game.format === 'EBOOT.PBP') {
+                installBox.innerHTML = `
+                    <p>1. Extrayez l'archive contenant le dossier du jeu et son fichier <code class="text-psp-cyan">EBOOT.PBP</code>.</p>
+                    <p>2. Connectez votre PSP en USB et copiez le dossier dans <code class="bg-slate-800 px-1.5 py-0.5 rounded text-white">ms0:/PSP/GAME/</code>.</p>
+                    <p>3. Sur <strong>PPSSPP</strong>, ouvrez directement le fichier <code class="text-psp-cyan">EBOOT.PBP</code>.</p>
+                `;
+            } else {
+                installBox.innerHTML = `
+                    <p>1. Connectez votre carte Memory Stick ou lancez le mode USB sur votre PSP (CFW requis).</p>
+                    <p>2. Placez le fichier <strong>${game.format}</strong> directement dans le dossier <code class="bg-slate-800 px-1.5 py-0.5 rounded text-white">ms0:/ISO/</code> à la racine.</p>
+                    <p>3. Lancez le jeu depuis le menu <em>Jeu > Memory Stick</em> ou via <strong>PPSSPP</strong>.</p>
+                `;
+            }
+
+            renderComments(game);
+            document.getElementById('detailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetailModal() {
+            clearInterval(downloadInterval);
+            document.getElementById('detailModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function renderComments(game) {
+            const list = document.getElementById('detailCommentsList');
+            document.getElementById('detailCommentsCount').textContent = game.comments.length;
+
+            if (game.comments.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-500 italic">Aucun avis pour le moment. Soyez le premier à tester ce jeu !</p>`;
+                return;
+            }
+
+            list.innerHTML = game.comments.map(c => `
+                <div class="bg-slate-900/80 border border-slate-800/80 rounded-xl p-3">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-psp-cyan">${c.user}</span>
+                        <span class="text-[10px] text-slate-500">Vérifié PSP</span>
+                    </div>
+                    <p class="text-xs text-slate-300">${c.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function addComment(event) {
+            event.preventDefault();
+            const input = document.getElementById('newCommentInput');
+            const text = input.value.trim();
+            if (!text || !activeDetailGameId) return;
+
+            const game = gamesData.find(g => g.id === activeDetailGameId);
+            if (game) {
+                game.comments.unshift({
+                    user: "Joueur_PSP",
+                    text: text
+                });
+                input.value = '';
+                renderComments(game);
+                showToast("Avis publié", "Votre commentaire a été ajouté à la fiche du jeu.");
+            }
+        }
+
+        // Téléchargement rapide depuis la carte (ouvre la modale et lance la progression)
+        function quickDownload(gameId) {
+            openDetailModal(gameId);
+            startDownloadSimulation();
+        }
+
+        // Simulation réaliste de téléchargement avec barre de progression
+        function startDownloadSimulation() {
+            const game = gamesData.find(g => g.id === activeDetailGameId);
+            if (!game) return;
+
+            const actionArea = document.getElementById('downloadActionArea');
+            const progressArea = document.getElementById('downloadProgressArea');
+            const progressBar = document.getElementById('downloadProgressBar');
+            const percentText = document.getElementById('downloadPercentText');
+            const statusText = document.getElementById('downloadStatusText');
+
+            actionArea.classList.add('hidden');
+            progressArea.classList.remove('hidden');
+
+            let progress = 0;
+            clearInterval(downloadInterval);
+
+            downloadInterval = setInterval(() => {
+                progress += Math.floor(Math.random() * 18) + 10;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(downloadInterval);
+
+                    progressBar.style.width = '100%';
+                    percentText.textContent = '100%';
+                    statusText.innerHTML = `<i class="ph-bold ph-check-circle text-emerald-400"></i> <span class="text-emerald-400">Téléchargement terminé ! (${game.title})</span>`;
+
+                    // Incrémenter les téléchargements
+                    game.downloads += 1;
+                    document.getElementById('detailDownloads').textContent = game.downloads.toLocaleString('fr-FR');
+                    updateStats();
+                    renderGames();
+
+                    // Générer un fichier texte d'instructions/manifeste téléchargeable pour une expérience concrète
+                    triggerManifestFileDownload(game);
+
+                    showToast("Téléchargement réussi", `${game.title} (${game.format}) est prêt pour votre PSP !`);
+                } else {
+                    progressBar.style.width = `${progress}%`;
+                    percentText.textContent = `${progress}%`;
+                    statusText.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i> Téléchargement de ${game.title} (${game.size} Mo)...`;
+                }
+            }, 180);
+        }
+
+        // Génère un petit fichier .txt récapitulatif pour simuler la réception du paquet PSP sans erreur réseau
+        function triggerManifestFileDownload(game) {
+            try {
+                const content = `=== GR KIMZ ART GAME - PAQUET DE TÉLÉCHARGEMENT ===\n` +
+                                `Titre : ${game.title}\n` +
+                                `Auteur : ${game.author}\n` +
+                                `Catégorie : ${game.category}\n` +
+                                `Format : ${game.format}\n` +
+                                `Taille estimée : ${game.size} Mo\n\n` +
+                                `INSTALLATION SUR PSP / PPSSPP :\n` +
+                                (game.format === 'EBOOT.PBP' 
+                                    ? `- Copiez le dossier du jeu dans ms0:/PSP/GAME/\n` 
+                                    : `- Copiez le fichier ${game.format} dans ms0:/ISO/\n`) +
+                                `\nMerci d'utiliser Gr Kimz Art game !`;
+                
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${game.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_grkimzartgame.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.warn("Téléchargement manifeste ignoré :", e);
+            }
+        }
+
+        // ==================== GESTION MODALE PUBLICATION ====================
+        function openPublishModal() {
+            document.getElementById('publishForm').reset();
+            document.getElementById('fileDropLabel').textContent = "Cliquez pour sélectionner votre fichier PSP";
+            document.getElementById('fileValidationMsg').classList.add('hidden');
+            document.getElementById('publishModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePublishModal() {
+            document.getElementById('publishModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Validation simulée du fichier sélectionné par l'utilisateur
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            const msgEl = document.getElementById('fileValidationMsg');
+            const labelEl = document.getElementById('fileDropLabel');
+
+            if (!file) return;
+
+            const fileName = file.name;
+            const ext = fileName.split('.').pop().toLowerCase();
+            const validExts = ['iso', 'cso', 'pbp', 'zip'];
+
+            labelEl.textContent = `Fichier sélectionné : ${fileName}`;
+            msgEl.classList.remove('hidden');
+
+            if (validExts.includes(ext)) {
+                msgEl.className = "text-xs mt-1.5 font-medium text-emerald-400 flex items-center gap-1";
+                msgEl.innerHTML = `<i class="ph-bold ph-check-circle"></i> Format valide (.${ext.toUpperCase()}) détecté et prêt pour l'envoi.`;
+                
+                // Auto-détection du format et de la taille si disponible
+                if (ext === 'iso') document.getElementById('pubFormat').value = '.ISO';
+                if (ext === 'cso') document.getElementById('pubFormat').value = '.CSO';
+                if (ext === 'pbp') document.getElementById('pubFormat').value = 'EBOOT.PBP';
+                
+                const sizeInMb = Math.max(1, Math.round(file.size / (1024 * 1024)));
+                if (sizeInMb > 0) {
+                    document.getElementById('pubSize').value = sizeInMb;
+                }
+            } else {
+                msgEl.className = "text-xs mt-1.5 font-medium text-rose-400 flex items-center gap-1";
+                msgEl.innerHTML = `<i class="ph-bold ph-warning-circle"></i> Extension non standard. Utilisez .ISO, .CSO, .PBP ou .ZIP.`;
+            }
+        }
+
+        // Soumission du formulaire de publication et ajout en direct dans le catalogue
+        function handlePublishSubmit(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('pubTitle').value.trim();
+            const author = document.getElementById('pubAuthor').value.trim();
+            const category = document.getElementById('pubCategory').value;
+            const format = document.getElementById('pubFormat').value;
+            const size = parseInt(document.getElementById('pubSize').value, 10) || 32;
+            const theme = document.getElementById('pubTheme').value;
+            const coverUrl = document.getElementById('pubCoverUrl').value.trim();
+            const description = document.getElementById('pubDescription').value.trim();
+
+            const newGame = {
+                id: Date.now(),
+                title,
+                author,
+                category,
+                format,
+                size,
+                rating: 5.0,
+                downloads: 1,
+                theme,
+                coverUrl,
+                description,
+                comments: [
+                    { user: "Modération Gr Kimz Art game", text: "Fichier vérifié et compatible PSP / PPSSPP." }
+                ]
+            };
+
+            // Ajouter au début du catalogue
+            gamesData.unshift(newGame);
+
+            // Réinitialiser les filtres pour que l'utilisateur voie immédiatement son jeu
+            currentCategory = 'Tous';
+            setCategory('Tous');
+            document.getElementById('sortSelect').value = 'newest';
+
+            updateStats();
+            renderGames();
+            closePublishModal();
+
+            showToast("Jeu publié avec succès !", `« ${title} » est désormais disponible dans le catalogue.`);
+        }
+
+        // ==================== SYSTÈME DE NOTIFICATIONS TOAST ====================
+        let toastTimeout = null;
+        function showToast(title, message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 4000);
+        }
+
+        // ==================== GESTION DU CODE QR WHATSAPP ====================
+        let waConfig = {
+            phone: localStorage.getItem('gr_kimz_wa_phone') || '+243 861895803',
+            customQrDataUrl: localStorage.getItem('gr_kimz_wa_qr_img') || ''
+        };
+        let tempUploadedQrDataUrl = '';
+
+        function getWhatsappLink() {
+            const cleanDigits = waConfig.phone.replace(/\D/g, '');
+            return cleanDigits ? `https://wa.me/${cleanDigits}?text=${encodeURIComponent("Bonjour Gr Kimz Art game ! Je viens depuis votre site PSP.")}` : '';
+        }
+
+        // Génère le visuel du Code QR WhatsApp (image importée, QR scannable via numéro, ou QR stylisé Gr Kimz)
+        function buildWhatsappQrVisualHTML(sizePx = 150) {
+            if (waConfig.customQrDataUrl) {
+                return `<img src="${waConfig.customQrDataUrl}" alt="Code QR WhatsApp Gr Kimz" style="width:${sizePx}px;height:${sizePx}px;" class="object-contain rounded-lg mx-auto">`;
+            }
+
+            const waLink = getWhatsappLink();
+            if (waLink) {
+                const qrApiUrl = "data:image/png;base64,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";
+                return `
+                    <div class="relative inline-block">
+                        <img src="${qrApiUrl}" alt="QR Code WhatsApp ${waConfig.phone}" style="width:${sizePx}px;height:${sizePx}px;" class="rounded-lg mx-auto"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="hidden">${buildDefaultStylizedQrSVG(sizePx)}</div>
+                    </div>
+                `;
+            }
+
+            return buildDefaultStylizedQrSVG(sizePx);
+        }
+
+        function buildDefaultStylizedQrSVG(sizePx = 150) {
+            return `
+                <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="mx-auto block">
+                    <rect width="120" height="120" rx="8" fill="#ffffff"/>
+                    <!-- Coins de repérage QR -->
+                    <rect x="10" y="10" width="28" height="28" rx="4" fill="none" stroke="#065f46" stroke-width="5"/>
+                    <rect x="17" y="17" width="14" height="14" rx="2" fill="#065f46"/>
+                    <rect x="82" y="10" width="28" height="28" rx="4" fill="none" stroke="#065f46" stroke-width="5"/>
+                    <rect x="89" y="17" width="14" height="14" rx="2" fill="#065f46"/>
+                    <rect x="10" y="82" width="28" height="28" rx="4" fill="none" stroke="#065f46" stroke-width="5"/>
+                    <rect x="17" y="89" width="14" height="14" rx="2" fill="#065f46"/>
+                    <!-- Matrice QR décorative -->
+                    <g fill="#0f172a">
+                        <rect x="46" y="12" width="6" height="6"/><rect x="58" y="12" width="6" height="6"/><rect x="70" y="18" width="6" height="6"/>
+                        <rect x="46" y="24" width="12" height="6"/><rect x="64" y="30" width="6" height="6"/><rect x="12" y="46" width="6" height="12"/>
+                        <rect x="24" y="52" width="12" height="6"/><rect x="12" y="66" width="6" height="6"/><rect x="30" y="66" width="6" height="10"/>
+                        <rect x="84" y="46" width="12" height="6"/><rect x="102" y="52" width="6" height="12"/><rect x="84" y="64" width="6" height="6"/>
+                        <rect x="96" y="70" width="12" height="6"/><rect x="46" y="84" width="6" height="12"/><rect x="58" y="90" width="12" height="6"/>
+                        <rect x="76" y="84" width="6" height="6"/><rect x="88" y="96" width="18" height="6"/><rect x="52" y="102" width="12" height="6"/>
+                    </g>
+                    <!-- Badge WhatsApp central -->
+                    <circle cx="60" cy="60" r="16" fill="#10b981"/>
+                    <path d="M60 50c-5.5 0-10 4.3-10 9.6 0 1.8.5 3.5 1.4 5l-1.5 5.4 5.6-1.5c1.4.8 3 1.2 4.5 1.2 5.5 0 10-4.3 10-9.6S65.5 50 60 50zm4.7 13.4c-.2.6-1.2 1.1-1.7 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3 0-1.4.7-2.1 1-2.4.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5.2.6.8 2 .9 2.1.1.2.1.3 0 .5-.1.2-.2.3-.3.5-.2.2-.3.4-.5.5-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.5 1.5.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.3.7-.2.3.1 1.8.8 2.1 1 .3.2.5.2.6.4.1.2.1.9-.1 1.5z" fill="#ffffff"/>
+                </svg>
+            `;
+        }
+
+        function buildWhatsappChatCardHTML() {
+            const waLink = getWhatsappLink();
+            const phoneDisplay = waConfig.phone ? escapeHTML(waConfig.phone) : 'Gr Kimz Art game';
+            const actionButton = waLink
+                ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
+                        <i class="ph-bold ph-whatsapp-logo text-base"></i> Ouvrir WhatsApp directement
+                   </a>`
+                : `<button onclick="openWhatsappConfigModal()" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i class="ph-bold ph-gear"></i> Ajouter mon numéro / image QR
+                   </button>`;
+
+            return `
+                <div class="mt-2.5 bg-slate-950/90 border border-emerald-500/40 rounded-2xl p-3.5 text-center shadow-lg">
+                    <div class="flex items-center justify-center gap-1.5 text-emerald-400 font-bold text-xs mb-2">
+                        <i class="ph-fill ph-whatsapp-logo text-base"></i>
+                        <span>WhatsApp Officiel • ${phoneDisplay}</span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-xl inline-block shadow-inner">
+                        ${buildWhatsappQrVisualHTML(144)}
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2 leading-snug">
+                        Scannez ce code QR avec votre téléphone pour discuter directement sur WhatsApp.
+                    </p>
+                    ${actionButton}
+                </div>
+            `;
+        }
+
+        function openWhatsappConfigModal() {
+            document.getElementById('waPhoneInput').value = waConfig.phone;
+            tempUploadedQrDataUrl = waConfig.customQrDataUrl;
+            document.getElementById('waQrFileLabel').textContent = waConfig.customQrDataUrl
+                ? "Image QR personnalisée enregistrée (cliquez pour changer)"
+                : "Cliquez pour choisir la capture de votre QR WhatsApp";
+            updateWaPreview();
+            document.getElementById('whatsappConfigModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeWhatsappConfigModal() {
+            document.getElementById('whatsappConfigModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function updateWaPreview() {
+            const preview = document.getElementById('waPreviewContainer');
+            const tempPhone = document.getElementById('waPhoneInput').value.trim();
+            const savedState = { ...waConfig };
+            waConfig.phone = tempPhone;
+            waConfig.customQrDataUrl = tempUploadedQrDataUrl;
+            preview.innerHTML = buildWhatsappQrVisualHTML(120);
+            waConfig = savedState;
+        }
+
+        document.addEventListener('input', (e) => {
+            if (e.target && e.target.id === 'waPhoneInput') {
+                updateWaPreview();
+            }
+        });
+
+        function handleWaQrUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempUploadedQrDataUrl = e.target.result;
+                document.getElementById('waQrFileLabel').textContent = `Image prête : ${file.name}`;
+                updateWaPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveWhatsappConfig(event) {
+            event.preventDefault();
+            waConfig.phone = document.getElementById('waPhoneInput').value.trim();
+            waConfig.customQrDataUrl = tempUploadedQrDataUrl;
+
+            try {
+                localStorage.setItem('gr_kimz_wa_phone', waConfig.phone);
+                localStorage.setItem('gr_kimz_wa_qr_img', waConfig.customQrDataUrl);
+            } catch (err) {
+                console.warn("Stockage local limité :", err);
+            }
+
+            closeWhatsappConfigModal();
+            showToast("QR WhatsApp enregistré", "L'Assistant Kimz proposera désormais votre code QR WhatsApp !");
+
+            // Si le chat Kimz est ouvert, affiche immédiatement le nouveau QR
+            const chatWin = document.getElementById('kimzChatWindow');
+            if (!chatWin.classList.contains('hidden')) {
+                appendKimzMessage('assistant', "Voici ton nouveau code QR WhatsApp prêt à être partagé avec les visiteurs :", true);
+            }
+        }
+
+        function resetWhatsappConfig() {
+            waConfig = { phone: '', customQrDataUrl: '' };
+            tempUploadedQrDataUrl = '';
+            document.getElementById('waPhoneInput').value = '';
+            document.getElementById('waQrFileLabel').textContent = "Cliquez pour choisir la capture de votre QR WhatsApp";
+            localStorage.removeItem('gr_kimz_wa_phone');
+            localStorage.removeItem('gr_kimz_wa_qr_img');
+            updateWaPreview();
+            showToast("Configuration réinitialisée", "Le code QR par défaut est rétabli.");
+        }
+
+        // ==================== LOGIQUE DE L'ASSISTANT KIMZ (GEMINI API) ====================
+        let kimzChatHistory = [];
+        let isKimzTyping = false;
+
+        function toggleKimzChat() {
+            const chatWindow = document.getElementById('kimzChatWindow');
+            chatWindow.classList.toggle('hidden');
+            if (!chatWindow.classList.contains('hidden')) {
+                document.getElementById('kimzInput').focus();
+            }
+        }
+
+        function sendQuickKimzPrompt(promptText) {
+            if (isKimzTyping) return;
+            document.getElementById('kimzInput').value = promptText;
+            handleKimzSubmit(new Event('submit'));
+        }
+
+        function appendKimzMessage(sender, text, includeQrCard = false) {
+            const messagesArea = document.getElementById('kimzMessagesArea');
+            const wrapper = document.createElement('div');
+            wrapper.className = sender === 'user' 
+                ? 'flex items-start justify-end gap-2' 
+                : 'flex items-start gap-2.5';
+
+            // Nettoyage du marqueur spécial [SHOW_WHATSAPP_QR] s'il est présent dans le texte
+            const hasMarker = text.includes('[SHOW_WHATSAPP_QR]');
+            const cleanText = text.replace(/\[SHOW_WHATSAPP_QR\]/g, '').trim();
+            const showQr = includeQrCard || hasMarker;
+
+            const formattedText = escapeHTML(cleanText)
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+                .replace(/`(.*?)`/g, '<code class="bg-slate-800 text-psp-cyan px-1 py-0.5 rounded text-xs">$1</code>')
+                .replace(/\n/g, '<br>');
+
+            const qrCardHTML = showQr ? buildWhatsappChatCardHTML() : '';
+
+            if (sender === 'user') {
+                wrapper.innerHTML = `
+                    <div class="bg-gradient-to-r from-psp-blue to-indigo-600 text-white rounded-2xl rounded-tr-none px-3.5 py-2.5 max-w-[82%] leading-relaxed shadow-md">
+                        ${formattedText}
+                    </div>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="w-7 h-7 rounded-lg bg-psp-blue/20 border border-psp-blue/40 text-psp-cyan flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="ph-fill ph-robot text-sm"></i>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 text-slate-200 rounded-2xl rounded-tl-none px-3.5 py-2.5 max-w-[85%] leading-relaxed shadow-sm">
+                        ${formattedText}
+                        ${qrCardHTML}
+                    </div>
+                `;
+            }
+
+            messagesArea.appendChild(wrapper);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function showKimzTypingIndicator() {
+            const messagesArea = document.getElementById('kimzMessagesArea');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'kimzTypingIndicator';
+            typingDiv.className = 'flex items-start gap-2.5';
+            typingDiv.innerHTML = `
+                <div class="w-7 h-7 rounded-lg bg-psp-blue/20 border border-psp-blue/40 text-psp-cyan flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="ph-fill ph-robot text-sm"></i>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-psp-cyan animate-bounce" style="animation-delay: 0ms;"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-psp-cyan animate-bounce" style="animation-delay: 150ms;"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-psp-cyan animate-bounce" style="animation-delay: 300ms;"></span>
+                </div>
+            `;
+            messagesArea.appendChild(typingDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function removeKimzTypingIndicator() {
+            const indicator = document.getElementById('kimzTypingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function handleKimzSubmit(event) {
+            event.preventDefault();
+            if (isKimzTyping) return;
+
+            const input = document.getElementById('kimzInput');
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            input.value = '';
+            appendKimzMessage('user', userText);
+
+            // Détection directe si l'utilisateur demande explicitement le QR Code WhatsApp
+            const lowerQ = userText.toLowerCase();
+            if (lowerQ.includes('qr') || lowerQ.includes('whatsapp') || lowerQ.includes('contacter') || lowerQ.includes('numéro')) {
+                const waIntro = waConfig.phone
+                    ? `Bien sûr ! Voici le **code QR WhatsApp officiel** de **Gr Kimz Art game** (${waConfig.phone}). Scanne-le ou clique sur le bouton ci-dessous pour démarrer la discussion :`
+                    : `Voici le **code QR WhatsApp** de **Gr Kimz Art game** ! Tu peux le scanner ci-dessous (ou cliquer sur le bouton pour configurer ton numéro WhatsApp) :`;
+                appendKimzMessage('assistant', waIntro, true);
+                kimzChatHistory.push({ role: "user", parts: [{ text: userText }] });
+                kimzChatHistory.push({ role: "model", parts: [{ text: waIntro + " [SHOW_WHATSAPP_QR]" }] });
+                return;
+            }
+
+            isKimzTyping = true;
+            document.getElementById('kimzSendBtn').disabled = true;
+            showKimzTypingIndicator();
+
+            // Contexte dynamique du catalogue pour que Kimz connaisse les jeux disponibles
+            const catalogSummary = gamesData.map(g => `- ${g.title} (${g.category}, format ${g.format}, ${g.size} Mo, note ${g.rating}/5)`).join('\n');
+
+            const systemPrompt = `Tu es Kimz, l'assistant virtuel officiel et chaleureux du site "Gr Kimz Art game", une plateforme communautaire dédiée au téléchargement et à la publication de jeux PSP (Homebrews, démos, patchs).
+Réponds toujours en français, de manière concise, claire, amicale et utile (3 à 5 phrases maximum).
+Voici les jeux actuellement dans le catalogue du site :
+${catalogSummary}
+
+Règles importantes :
+- Explique comment installer les fichiers EBOOT.PBP (dans ms0:/PSP/GAME/) et les fichiers .ISO/.CSO (dans ms0:/ISO/ sur PSP ou directement dans l'émulateur PPSSPP).
+- Explique qu'on peut publier un jeu en cliquant sur "+ Publier un jeu" en haut de la page.
+- Si l'utilisateur demande à contacter le créateur/administrateur, demande WhatsApp, ou a besoin d'une assistance directe, propose-lui le contact WhatsApp et ajoute impérativement le marqueur exact [SHOW_WHATSAPP_QR] à la fin de ta réponse afin d'afficher la carte avec le code QR WhatsApp.`;
+
+            kimzChatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+            try {
+                const reply = await fetchGeminiWithBackoff(systemPrompt, kimzChatHistory);
+                removeKimzTypingIndicator();
+                appendKimzMessage('assistant', reply);
+                kimzChatHistory.push({ role: "model", parts: [{ text: reply }] });
+            } catch (error) {
+                removeKimzTypingIndicator();
+                const fallbackReply = "Désolé, je rencontre une petite coupure réseau. Tu peux toujours télécharger un jeu en cliquant sur **Télécharger**, ou nous joindre directement sur WhatsApp : [SHOW_WHATSAPP_QR]";
+                appendKimzMessage('assistant', fallbackReply);
+            } finally {
+                isKimzTyping = false;
+                document.getElementById('kimzSendBtn').disabled = false;
+            }
+        }
+
+        async function fetchGeminiWithBackoff(systemPrompt, contentsHistory) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: contentsHistory,
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                    throw new Error("Réponse vide");
+                } catch (err) {
+                    if (attempt === delays.length) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+            }
+        }
+    </script>
+</body>
+</html>
